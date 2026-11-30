@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VC Keeper — Discord Voice Channel Control</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M12 3a7 7 0 0 0-7 7v4a3 3 0 0 0 3 3h1v-6H7v-1a5 5 0 0 1 10 0v1h-2v6h1a3 3 0 0 0 3-3v-4a7 7 0 0 0-7-7Z" />
+          <path d="M9 20h6" />
+        </svg>
+        <span class="brand-name">VC Keeper</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="bot-identity" class="bot-identity" aria-live="polite">Connecting to Discord...</span>
+        <a id="invite-link" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          Invite bot to server
+        </a>
+      </div>
+    </header>
+
+    <div id="alert-banner" class="alert-banner" role="alert" hidden></div>
+
+    <main class="workspace">
+      <section class="primary-column" aria-label="Voice connection and channels">
+        <section class="panel session-panel" aria-labelledby="session-heading">
+          <div class="panel-header">
+            <div>
+              <h1 id="session-heading" class="session-title">Idle</h1>
+              <p id="session-subtitle" class="session-subtitle">Select a voice channel below to keep it active.</p>
+            </div>
+            <div class="session-actions">
+              <button id="primary-action-btn" class="btn btn-primary" type="button" disabled>
+                Connect
+              </button>
+            </div>
+          </div>
+
+          <dl class="metrics-strip">
+            <div class="metric">
+              <dt>Current session</dt>
+              <dd id="metric-session" class="mono">00:00:00</dd>
+            </div>
+            <div class="metric">
+              <dt>Total tracked time</dt>
+              <dd id="metric-total" class="mono">0h 00m</dd>
+            </div>
+            <div class="metric">
+              <dt>Reconnects</dt>
+              <dd id="metric-reconnects" class="mono">0</dd>
+            </div>
+            <div class="metric">
+              <dt>Gateway ping</dt>
+              <dd id="metric-ping" class="mono">--</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel channels-panel" aria-labelledby="channels-heading">
+          <div class="panel-header">
+            <h2 id="channels-heading">Servers and voice channels</h2>
+            <button id="refresh-btn" class="btn btn-ghost" type="button">Refresh</button>
+          </div>
+
+          <div class="server-picker">
+            <label for="guild-select">Server</label>
+            <select id="guild-select" disabled>
+              <option value="">Loading servers...</option>
+            </select>
+          </div>
+
+          <div id="channel-list" class="channel-list" aria-live="polite">
+            <p class="empty-state">Waiting for bot connection...</p>
+          </div>
+        </section>
+      </section>
+
+      <aside class="side-column" aria-label="Persistence settings and event log">
+        <section class="panel settings-panel" aria-labelledby="settings-heading">
+          <h2 id="settings-heading">Persistence settings</h2>
+
+          <div class="toggle-list">
+            <label class="toggle-row" for="toggle-reconnect">
+              <span class="toggle-copy">
+                <span class="toggle-title">Auto-reconnect</span>
+                <span class="toggle-desc">Rejoins automatically after drops or Pi reboots.</span>
+              </span>
+              <input id="toggle-reconnect" type="checkbox" class="switch" checked>
+            </label>
+
+            <label class="toggle-row" for="toggle-deaf">
+              <span class="toggle-copy">
+                <span class="toggle-title">Self-deafen</span>
+                <span class="toggle-desc">Skips incoming audio to minimize Raspberry Pi usage.</span>
+              </span>
+              <input id="toggle-deaf" type="checkbox" class="switch" checked>
+            </label>
+
+            <label class="toggle-row" for="toggle-mute">
+              <span class="toggle-copy">
+                <span class="toggle-title">Self-mute</span>
+                <span class="toggle-desc">Keeps the bot microphone muted in the channel.</span>
+              </span>
+              <input id="toggle-mute" type="checkbox" class="switch" checked>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel log-panel" aria-labelledby="log-heading">
+          <h2 id="log-heading">Activity log</h2>
+          <ul id="log-list" class="log-list" aria-live="polite">
+            <li class="empty-state">No events yet.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
