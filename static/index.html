@@ -4,24 +4,71 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VC Keeper — Discord Voice Channel Control</title>
+  <meta name="description" content="Keep your Discord voice channels active 24/7 with automatic reconnects, slash commands, and a live web dashboard.">
+  <meta name="theme-color" content="#e8b349">
+  <meta property="og:site_name" content="VC Keeper">
+  <meta property="og:title" content="VC Keeper: Persistent Discord Voice Channels">
+  <meta property="og:description" content="Keep your Discord voice channels active around the clock with automatic reconnects, slash commands, and a live web dashboard.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{BASE_URL}}/">
+  <meta property="og:image" content="{{BASE_URL}}/static/bot-avatar.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="VC Keeper: Persistent Discord Voice Channels">
+  <meta name="twitter:description" content="Keep your Discord voice channels active around the clock with automatic reconnects, slash commands, and a live web dashboard.">
+  <meta name="twitter:image" content="{{BASE_URL}}/static/bot-avatar.jpg">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  <div class="shell">
+  <div id="auth-gate" class="auth-gate" hidden>
+    <div class="auth-card">
+      <img class="auth-avatar" src="/static/bot-avatar.jpg" alt="VC Keeper icon" width="72" height="72">
+      <h1>VC Keeper</h1>
+      <p>Sign in with Discord to manage persistent voice channels in servers where you have admin or move permissions.</p>
+      <div id="auth-error" class="alert-banner" role="alert" hidden></div>
+      <a class="btn btn-primary auth-btn" href="/auth/login">
+        <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/>
+        </svg>
+        Continue with Discord
+      </a>
+    </div>
+  </div>
+
+  <div id="app-shell" class="shell">
     <header class="topbar">
       <div class="brand">
-        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M12 3a7 7 0 0 0-7 7v4a3 3 0 0 0 3 3h1v-6H7v-1a5 5 0 0 1 10 0v1h-2v6h1a3 3 0 0 0 3-3v-4a7 7 0 0 0-7-7Z" />
-          <path d="M9 20h6" />
-        </svg>
-        <span class="brand-name">VC Keeper</span>
+        <img id="brand-avatar" class="brand-avatar" src="/static/bot-avatar.jpg" alt="VC Keeper icon" width="38" height="38">
+        <div class="brand-copy">
+          <span class="brand-name">VC Keeper</span>
+          <span id="bot-identity" class="bot-identity" aria-live="polite">Connecting to Discord...</span>
+        </div>
       </div>
 
       <div class="topbar-actions">
-        <span id="bot-identity" class="bot-identity" aria-live="polite">Connecting to Discord...</span>
-        <a id="invite-link" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>
-          Invite bot to server
+        <div id="user-pill" class="user-pill" hidden>
+          <img id="user-avatar" class="user-avatar" src="/static/bot-avatar.jpg" alt="" width="24" height="24">
+          <span id="user-name"></span>
+        </div>
+        <a class="btn btn-ghost" href="/static/bot-avatar.jpg" download="vc-keeper-avatar.jpg" title="Download avatar to upload in the Discord Developer Portal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Bot icon
         </a>
+        <a id="invite-link" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M19 8v6m3-3h-6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Invite bot
+        </a>
+        <a id="logout-link" class="btn btn-ghost" href="/auth/logout" hidden>Log out</a>
       </div>
     </header>
 
@@ -31,8 +78,15 @@
       <section class="primary-column" aria-label="Voice connection and channels">
         <section class="panel session-panel" aria-labelledby="session-heading">
           <div class="panel-header">
-            <div>
-              <h1 id="session-heading" class="session-title">Idle</h1>
+            <div class="session-heading-wrap">
+              <div class="session-title-row">
+                <svg class="icon icon-lg session-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4V5Z" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7" stroke-linecap="round"/>
+                  <path d="M18.5 5.5a9 9 0 0 1 0 13" stroke-linecap="round"/>
+                </svg>
+                <h1 id="session-heading" class="session-title">Idle</h1>
+              </div>
               <p id="session-subtitle" class="session-subtitle">Select a voice channel below to keep it active.</p>
             </div>
             <div class="session-actions">
@@ -65,14 +119,23 @@
         <section class="panel channels-panel" aria-labelledby="channels-heading">
           <div class="panel-header">
             <h2 id="channels-heading">Servers and voice channels</h2>
-            <button id="refresh-btn" class="btn btn-ghost" type="button">Refresh</button>
+            <button id="refresh-btn" class="btn btn-ghost" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M21 3v5h-5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Refresh
+            </button>
           </div>
 
           <div class="server-picker">
             <label for="guild-select">Server</label>
-            <select id="guild-select" disabled>
-              <option value="">Loading servers...</option>
-            </select>
+            <div class="server-select-row">
+              <div id="guild-avatar" class="guild-avatar" aria-hidden="true">?</div>
+              <select id="guild-select" disabled>
+                <option value="">Loading servers...</option>
+              </select>
+            </div>
           </div>
 
           <div id="channel-list" class="channel-list" aria-live="polite">
@@ -81,35 +144,71 @@
         </section>
       </section>
 
-      <aside class="side-column" aria-label="Persistence settings and event log">
+      <aside class="side-column" aria-label="Persistence settings, commands, and event log">
         <section class="panel settings-panel" aria-labelledby="settings-heading">
           <h2 id="settings-heading">Persistence settings</h2>
 
           <div class="toggle-list">
             <label class="toggle-row" for="toggle-reconnect">
-              <span class="toggle-copy">
-                <span class="toggle-title">Auto-reconnect</span>
-                <span class="toggle-desc">Rejoins automatically after drops or Pi reboots.</span>
+              <span class="toggle-leading">
+                <svg class="icon setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="toggle-copy">
+                  <span class="toggle-title">Auto-reconnect</span>
+                  <span class="toggle-desc">Rejoins automatically after drops or Pi reboots.</span>
+                </span>
               </span>
               <input id="toggle-reconnect" type="checkbox" class="switch" checked>
             </label>
 
             <label class="toggle-row" for="toggle-deaf">
-              <span class="toggle-copy">
-                <span class="toggle-title">Self-deafen</span>
-                <span class="toggle-desc">Skips incoming audio to minimize Raspberry Pi usage.</span>
+              <span class="toggle-leading">
+                <svg class="icon setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M3 18v-6a9 9 0 0 1 18 0v6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5Z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="toggle-copy">
+                  <span class="toggle-title">Self-deafen</span>
+                  <span class="toggle-desc">Skips incoming audio to minimize Raspberry Pi usage.</span>
+                </span>
               </span>
               <input id="toggle-deaf" type="checkbox" class="switch" checked>
             </label>
 
             <label class="toggle-row" for="toggle-mute">
-              <span class="toggle-copy">
-                <span class="toggle-title">Self-mute</span>
-                <span class="toggle-desc">Keeps the bot microphone muted in the channel.</span>
+              <span class="toggle-leading">
+                <svg class="icon setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M3 3l18 18" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="toggle-copy">
+                  <span class="toggle-title">Self-mute</span>
+                  <span class="toggle-desc">Keeps the bot microphone muted in the channel.</span>
+                </span>
               </span>
               <input id="toggle-mute" type="checkbox" class="switch" checked>
             </label>
           </div>
+        </section>
+
+        <section class="panel commands-panel" aria-labelledby="commands-heading">
+          <h2 id="commands-heading">Discord slash commands</h2>
+          <dl class="command-list">
+            <div class="command-row">
+              <dt class="mono">/join</dt>
+              <dd>Join your current or chosen voice channel</dd>
+            </div>
+            <div class="command-row">
+              <dt class="mono">/leave</dt>
+              <dd>Disconnect from this server's voice channel</dd>
+            </div>
+            <div class="command-row">
+              <dt class="mono">/status</dt>
+              <dd>Show tracked VC hours and live status embed</dd>
+            </div>
+          </dl>
         </section>
 
         <section class="panel log-panel" aria-labelledby="log-heading">

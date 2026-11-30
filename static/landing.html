@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VC Keeper: Persistent Discord Voice Channels</title>
+  <meta name="description" content="Keep your Discord voice channels active around the clock with automatic reconnects, slash commands, and a live web dashboard.">
+  <meta name="theme-color" content="#e8b349">
+  <meta property="og:site_name" content="VC Keeper">
+  <meta property="og:title" content="VC Keeper: Persistent Discord Voice Channels">
+  <meta property="og:description" content="Keep your Discord voice channels active around the clock with automatic reconnects, slash commands, and a live web dashboard.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{BASE_URL}}/">
+  <meta property="og:image" content="{{BASE_URL}}/static/bot-avatar.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="VC Keeper: Persistent Discord Voice Channels">
+  <meta name="twitter:description" content="Keep your Discord voice channels active around the clock with automatic reconnects, slash commands, and a live web dashboard.">
+  <meta name="twitter:image" content="{{BASE_URL}}/static/bot-avatar.jpg">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/landing.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a class="wordmark" href="/" aria-label="VC Keeper home">
+        <img src="/static/bot-avatar.jpg" alt="" width="32" height="32">
+        <span>VC Keeper</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#how-it-runs">How it runs</a>
+        <a href="#commands">Commands</a>
+        <a href="#isolation">Shared servers</a>
+      </nav>
+
+      <a class="btn btn--nav" href="/auth/login">Sign in</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <div id="auth-alert" class="auth-alert" role="alert" hidden></div>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-heading">Keep your voice channel open.</h1>
+            <p class="lead">One Discord bot holds a voice channel across network drops and restarts.</p>
+            <div class="hero-actions">
+              <a class="btn btn--primary" href="/auth/login">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/>
+                </svg>
+                Sign in with Discord
+              </a>
+              <a class="btn" href="{{INVITE_URL}}" target="_blank" rel="noopener noreferrer">Add to server</a>
+            </div>
+            <p class="hero-note">Requires View Channels and Connect permissions only.</p>
+          </div>
+
+          <figure class="hero-visual">
+            <div class="console-frame">
+              <img src="/static/dashboard-preview.png" alt="VC Keeper live control panel connected to a Discord voice channel" width="1103" height="902" fetchpriority="high">
+              <figcaption class="console-caption">
+                <span>Live web dashboard after Discord sign-in</span>
+                <span class="status-chip">Self-deafened</span>
+              </figcaption>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-runs" class="section" aria-labelledby="runs-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="runs-heading">How it stays connected</h2>
+          <p class="lead">Control the bot from the browser or directly inside Discord while the watchdog handles drops.</p>
+        </div>
+
+        <div class="switcher-bar" role="tablist" aria-label="Control modes">
+          <button class="tab-btn" type="button" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="panel-dashboard">Web dashboard</button>
+          <button class="tab-btn" type="button" role="tab" id="tab-commands" aria-selected="false" aria-controls="panel-commands">Slash commands</button>
+          <button class="tab-btn" type="button" role="tab" id="tab-recovery" aria-selected="false" aria-controls="panel-recovery">Recovery loop</button>
+        </div>
+
+        <div id="panel-dashboard" class="panels" role="tabpanel" aria-labelledby="tab-dashboard">
+          <div class="panel-cell">
+            <h3>Switch servers and channels in one click</h3>
+            <p>Pick any server you manage, see live member counts on each voice channel, and toggle auto-reconnect, self-deafen, or self-mute without touching a config file.</p>
+          </div>
+          <div class="panel-cell panel-cell--deep">
+            <ul class="trace-list">
+              <li>
+                <span class="trace-key">Authentication</span>
+                <span class="trace-val measured">Discord OAuth2</span>
+              </li>
+              <li>
+                <span class="trace-key">Session clock</span>
+                <span class="trace-val trace-val--ok measured">Live 1 s tick</span>
+              </li>
+              <li>
+                <span class="trace-key">Saved state</span>
+                <span class="trace-val measured">Per-server JSON</span>
+              </li>
+              <li>
+                <span class="trace-key">Activity log</span>
+                <span class="trace-val trace-val--accent measured">Last 50 events</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="panel-commands" class="panels" role="tabpanel" aria-labelledby="tab-commands" hidden>
+          <div class="panel-cell">
+            <h3>Control voice state without leaving Discord</h3>
+            <p>Admins and moderators with Move Members can summon or dismiss the bot from any text channel, while anyone in the server can check tracked hours with an ephemeral embed.</p>
+          </div>
+          <div class="panel-cell panel-cell--deep">
+            <ul class="trace-list">
+              <li>
+                <span class="trace-key">Join channel</span>
+                <span class="trace-val trace-val--accent measured">/join [channel]</span>
+              </li>
+              <li>
+                <span class="trace-key">Disconnect</span>
+                <span class="trace-val trace-val--accent measured">/leave</span>
+              </li>
+              <li>
+                <span class="trace-key">Inspect hours</span>
+                <span class="trace-val measured">/status</span>
+              </li>
+              <li>
+                <span class="trace-key">Replies</span>
+                <span class="trace-val trace-val--ok measured">Ephemeral embeds</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="panel-recovery" class="panels" role="tabpanel" aria-labelledby="tab-recovery" hidden>
+          <div class="panel-cell">
+            <h3>Graceful resume before forcing a rejoin</h3>
+            <p>When Discord migrates a voice server, the watchdog waits fifteen seconds so the voice gateway can resume cleanly, then rejoins automatically if the connection stays down.</p>
+          </div>
+          <div class="panel-cell panel-cell--deep">
+            <ul class="trace-list">
+              <li>
+                <span class="trace-key">Watchdog interval</span>
+                <span class="trace-val measured">15 s</span>
+              </li>
+              <li>
+                <span class="trace-key">Resume grace window</span>
+                <span class="trace-val trace-val--ok measured">15 s</span>
+              </li>
+              <li>
+                <span class="trace-key">Hours checkpoint</span>
+                <span class="trace-val measured">Every 60 s</span>
+              </li>
+              <li>
+                <span class="trace-key">Audio mode</span>
+                <span class="trace-val measured">self_deaf + self_mute</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="commands" class="section section--spaced" aria-labelledby="commands-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="commands-heading">Commands and permissions</h2>
+          <p class="lead">Everything the bot can run and every permission it asks for on invite.</p>
+        </div>
+
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Command or scope</th>
+                <th scope="col">What it does</th>
+                <th scope="col">Required access</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="measured">/join [channel]</td>
+                <td>Connects to your current voice channel or the one you choose and saves it.</td>
+                <td class="measured">Move Members</td>
+              </tr>
+              <tr>
+                <td class="measured">/leave</td>
+                <td>Disconnects from this server’s voice channel and pauses auto-reconnect.</td>
+                <td class="measured">Move Members</td>
+              </tr>
+              <tr>
+                <td class="measured">/status</td>
+                <td>Displays the active channel, session timer, total tracked hours, and ping.</td>
+                <td class="measured">Any member</td>
+              </tr>
+              <tr>
+                <td class="measured">View Channels</td>
+                <td>Allows the bot to list voice channels in your server.</td>
+                <td class="measured">Bot invite</td>
+              </tr>
+              <tr>
+                <td class="measured">Connect</td>
+                <td>Allows the bot to join and hold the chosen voice channel.</td>
+                <td class="measured">Bot invite</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="isolation" class="section" aria-labelledby="isolation-heading">
+      <div class="container">
+        <div class="rows-layout">
+          <div class="rows-head">
+            <h2 id="isolation-heading">Isolated by server</h2>
+            <p>Each Discord server runs in its own lane with separate state, logs, and access checks.</p>
+          </div>
+
+          <div class="fact-rows">
+            <div class="fact-row">
+              <h3>One channel per server</h3>
+              <p>A single bot instance holds one voice channel in each server at the same time with independent timers.</p>
+            </div>
+            <div class="fact-row">
+              <h3>Deafened and muted</h3>
+              <p>Joins self-deafened and self-muted by default so voice audio is never received, processed, or stored.</p>
+            </div>
+            <div class="fact-row">
+              <h3>OAuth2 server filtering</h3>
+              <p>Dashboard sign-in only shows servers where you are the owner or hold Administrator, Manage Server, or Move Members.</p>
+            </div>
+            <div class="fact-row">
+              <h3>No message access</h3>
+              <p>The invite requests only View Channels and Connect. It cannot read chat, edit roles, or change server settings.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section--band" aria-labelledby="close-heading">
+      <div class="container close-band">
+        <h2 id="close-heading">Add VC Keeper or open your dashboard.</h2>
+        <div class="close-actions">
+          <a class="btn btn--primary" href="/auth/login">Sign in with Discord</a>
+          <a class="btn" href="{{INVITE_URL}}" target="_blank" rel="noopener noreferrer">Add to server</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="wordmark" href="/" aria-label="VC Keeper home">
+        <img src="/static/bot-avatar.jpg" alt="" width="28" height="28">
+        <span>VC Keeper</span>
+      </a>
+      <div class="footer-links">
+        <a href="/auth/login">Dashboard</a>
+        <a href="{{INVITE_URL}}" target="_blank" rel="noopener noreferrer">Invite bot</a>
+        <a href="#commands">Commands</a>
+        <a href="#isolation">Permissions</a>
+        {{GITHUB_LINK}}
+      </div>
+      <p class="footer-note">Source-available under the O’Saasy License.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const err = params.get("auth_error");
+      if (err) {
+        const alertEl = document.getElementById("auth-alert");
+        alertEl.textContent = "Discord sign-in did not complete. Please try again.";
+        alertEl.hidden = false;
+        window.history.replaceState({}, "", "/");
+      }
+
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute("aria-selected", String(active));
+            const panel = document.getElementById(t.getAttribute("aria-controls"));
+            if (panel) panel.hidden = !active;
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

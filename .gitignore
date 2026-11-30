@@ -1,5 +1,7 @@
 .env
 data/
+.hallmark/
+vc-keeper.zip
 __pycache__/
 *.py[cod]
 venv/

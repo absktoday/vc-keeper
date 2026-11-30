@@ -1,45 +1,58 @@
 # VC Keeper
 
-A lightweight Dockerized Discord bot with a web dashboard for keeping a Discord voice channel persistently active on a Raspberry Pi.
+A lightweight, self-hosted Discord bot and web dashboard for keeping voice channels persistently active on a Raspberry Pi or any Docker host.
+
+![VC Keeper Dashboard](static/dashboard-preview.png)
 
 ## Features
-- **Web Dashboard**: Pick any server and voice channel, connect/disconnect in one click, and view live session duration, cumulative VC time, gateway ping, and activity logs.
-- **Persistent Auto-Reconnect**: Automatically rejoins your selected voice channel after network blips, Discord voice server restarts, or Raspberry Pi reboots.
-- **Low Resource Usage**: Self-deafens and self-mutes by default; runs the bot and FastAPI dashboard in a single lightweight Python container.
-- **Optional Password Protection**: Set `WEB_PASSWORD` in `.env` to protect the dashboard with HTTP Basic Auth.
+- **Multi-Server Voice Persistence**: Holds one voice channel per server simultaneously with independent timers, settings, and activity logs, plus a 15-second seamless voice-resume grace window before forcing a full rejoin.
+- **Discord OAuth2 Authentication**: Users sign in with Discord and only see and control servers where they are the owner or have **Administrator**, **Manage Server**, or **Move Members** permissions.
+- **Discord Slash Commands & Live Presence**:
+  - `/join [channel]` — Join your current or chosen voice channel (requires **Move Members**).
+  - `/leave` — Disconnect cleanly from this server's voice channel (requires **Move Members**).
+  - `/status` — Ephemeral Discord embed showing the active channel, session timer, total tracked hours, and gateway ping.
+- **Minimal Permissions & Low Overhead**: Requests only `View Channels` and `Connect`. Joins self-deafened and self-muted by default.
 
-## Deploy on Raspberry Pi (Docker)
+## Self-Host with Docker
 
-### 1. Install Docker (if not already installed)
-```bash
-curl -fsSL https://get.docker.com | sh
-sudo usermod -aG docker $USER
-# Log out and back in for group changes to apply
-```
+### 1. Create a Discord Application
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) and create an application.
+2. *(Optional)* Upload `static/bot-avatar.jpg` as the **App Icon** and **Bot Avatar**.
+3. Under **Bot**, copy your bot token (`DISCORD_TOKEN`).
+4. Under **OAuth2**:
+   - Copy **Client ID** (`DISCORD_CLIENT_ID`) and **Client Secret** (`DISCORD_CLIENT_SECRET`).
+   - Add your callback URL under **Redirects**: `https://your-domain.com/auth/callback`.
 
-### 2. Copy this project to your Raspberry Pi and configure `.env`
+### 2. Configure Environment
 ```bash
 cp .env.example .env
-nano .env
 ```
-Paste your Discord bot token into `DISCORD_TOKEN`.
+Edit `.env` and fill in your credentials. Generate a `SESSION_SECRET` with:
+```bash
+openssl rand -hex 32
+```
 
-### 3. Build and start the container
+| Variable | Required | Description |
+| --- | --- | --- |
+| `DISCORD_TOKEN` | Yes | Discord bot token |
+| `DISCORD_CLIENT_ID` | For OAuth2 | Discord application Client ID |
+| `DISCORD_CLIENT_SECRET` | For OAuth2 | Discord application Client Secret |
+| `DISCORD_REDIRECT_URI` | For OAuth2 | Public callback URL (`https://your-domain.com/auth/callback`) |
+| `SESSION_SECRET` | For OAuth2 | Random hex secret used to sign OAuth state cookies |
+| `WEB_PORT` | No | Host port mapped to container port `8080` (default: `8080`) |
+| `WEB_PASSWORD` | No | Optional HTTP Basic Auth fallback when OAuth2 is not configured |
+
+### 3. Build and Run
 ```bash
 docker compose up -d --build
 ```
-
-### 4. Open the web dashboard
-Visit:
-```
-http://<your-raspberry-pi-ip>:8080
-```
-1. Click **Invite bot to server** in the top-right (if you haven't added the bot to your server yet).
-2. Choose your server from the dropdown and click **Connect** next to any voice channel.
-3. The selected channel and settings are saved in `./data/state.json` and automatically restored across restarts.
+Point your reverse proxy (Nginx, Caddy, Traefik, Cloudflare Tunnel, etc.) to `http://127.0.0.1:8080`. The container runs `uvicorn` with `--proxy-headers` enabled.
 
 ## Useful Commands
 - View logs: `docker compose logs -f`
 - Restart: `docker compose restart`
 - Stop: `docker compose down`
-- Rebuild after edits: `docker compose up -d --build`
+- Rebuild after updates: `docker compose up -d --build`
+
+## License
+Licensed under the **O'Saasy License Agreement** — see [LICENSE](LICENSE) for full terms. You are free to use, modify, and self-host VC Keeper, but you may not offer it to third parties as a competing hosted SaaS product.
