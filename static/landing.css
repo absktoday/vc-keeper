@@ -4,26 +4,26 @@
 :root {
   color-scheme: dark;
 
-  /* Console (graphite) tokens */
-  --color-paper: oklch(17% 0.008 250);
-  --color-paper-2: oklch(21% 0.009 250);
-  --color-paper-3: oklch(13.5% 0.007 250);
-  --color-ink: oklch(95% 0.005 250);
-  --color-ink-2: oklch(83% 0.008 250);
-  --color-muted: oklch(71% 0.01 250);
-  --color-rule: oklch(31% 0.01 250);
-  --color-rule-2: oklch(42% 0.012 250);
-  --color-accent: oklch(82% 0.15 80);
-  --color-accent-hover: oklch(86% 0.14 80);
-  --color-accent-ink: oklch(18% 0.04 75);
-  --color-accent-soft: oklch(29% 0.05 80);
-  --color-focus: oklch(82% 0.15 80);
-  --color-cool: oklch(77% 0.12 245);
-  --color-cool-soft: oklch(29% 0.05 245);
-  --color-ok: oklch(76% 0.15 150);
-  --color-ok-soft: oklch(24.5% 0.03 150);
-  --color-bad: oklch(70% 0.17 25);
-  --color-bad-soft: oklch(24.5% 0.035 25);
+  /* Midnight + Sunrise + Faraday tokens */
+  --color-paper: oklch(15.5% 0.018 248);
+  --color-paper-2: oklch(20.5% 0.024 256);
+  --color-paper-3: oklch(12% 0.015 245);
+  --color-ink: oklch(95% 0.008 265);
+  --color-ink-2: oklch(85% 0.014 265);
+  --color-muted: oklch(72% 0.015 262);
+  --color-rule: oklch(31% 0.032 262);
+  --color-rule-2: oklch(44% 0.05 265);
+  --color-accent: oklch(83% 0.088 76);
+  --color-accent-hover: oklch(87% 0.082 76);
+  --color-accent-ink: oklch(16% 0.02 250);
+  --color-accent-soft: oklch(28% 0.035 76);
+  --color-focus: oklch(83% 0.088 76);
+  --color-cool: oklch(73% 0.11 272);
+  --color-cool-soft: oklch(28% 0.055 268);
+  --color-ok: oklch(78% 0.13 158);
+  --color-ok-soft: oklch(24% 0.03 158);
+  --color-bad: oklch(72% 0.15 22);
+  --color-bad-soft: oklch(24% 0.038 22);
 
   /* Typography */
   --font-display: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
