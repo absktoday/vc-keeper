@@ -14,7 +14,7 @@ from .storage import BotState, load_state, save_state
 
 # Give discord.py's built-in voice reconnect=True time to seamlessly resume
 # before forcing a full disconnect + rejoin.
-RESUME_GRACE_SECONDS = 15.0
+RESUME_GRACE_SECONDS = 30.0
 
 
 def _format_duration(seconds: float) -> str:
@@ -52,6 +52,7 @@ class VoiceKeeperBot(discord.Client):
         self._manual_disconnect: set[int] = set()
         self._guild_errors: dict[int, Optional[str]] = {}
         self._last_error: Optional[str] = None
+        self._initial_ready_done: bool = False
 
         self._register_commands()
 
@@ -270,18 +271,29 @@ class VoiceKeeperBot(discord.Client):
 
     async def on_ready(self) -> None:
         self._last_error = None
-        self.add_log("info", f"Logged in as {self.user}")
         if not self.keep_alive_loop.is_running():
             self.keep_alive_loop.start()
         if not self.stats_flush_loop.is_running():
             self.stats_flush_loop.start()
 
-        # Rejoin all saved guilds with auto_reconnect enabled
+        # on_ready also fires after routine Discord gateway re-identifies;
+        # avoid touching active voice clients on subsequent resumes.
+        if self._initial_ready_done:
+            self.add_log("info", "Gateway session resumed")
+            await self._update_presence()
+            return
+
+        self._initial_ready_done = True
+        self.add_log("info", f"Logged in as {self.user}")
+
         rejoined = False
         for gid_str, gstate in list(self.state.guilds.items()):
             gid = int(gid_str)
             if gstate.auto_reconnect and gstate.channel_id and gid not in self._manual_disconnect:
                 if self.get_guild(gid) is not None:
+                    vc = self.get_guild_voice_client(gid)
+                    if vc and vc.is_connected() and vc.channel.id == gstate.channel_id:
+                        continue
                     await self.connect_to_channel(gid, gstate.channel_id, is_reconnect=False)
                     rejoined = True
         if not rejoined:
@@ -397,11 +409,11 @@ class VoiceKeeperBot(discord.Client):
                             f"Switched to #{channel.name}",
                             resolved_guild_id,
                         )
-                    await channel.guild.change_voice_state(
-                        channel=channel,
-                        self_deaf=gstate.self_deaf,
-                        self_mute=gstate.self_mute,
-                    )
+                        await channel.guild.change_voice_state(
+                            channel=channel,
+                            self_deaf=gstate.self_deaf,
+                            self_mute=gstate.self_mute,
+                        )
                 else:
                     if vc:
                         await vc.disconnect(force=True)
