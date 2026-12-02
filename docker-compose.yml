@@ -1,6 +1,6 @@
 services:
   vc-keeper:
-    build: .
+    image: ghcr.io/absktoday/vc-keeper:latest
     container_name: vc-keeper
     restart: unless-stopped
     env_file:

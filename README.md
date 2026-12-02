@@ -42,17 +42,19 @@ openssl rand -hex 32
 | `WEB_PORT` | No | Host port mapped to container port `8080` (default: `8080`) |
 | `WEB_PASSWORD` | No | Optional HTTP Basic Auth fallback when OAuth2 is not configured |
 
-### 3. Build and Run
+### 3. Pull and Run (Prebuilt Multi-Arch Image)
+Prebuilt `linux/amd64` and `linux/arm64` (Raspberry Pi 3/4/5 64-bit) images are published automatically to GitHub Container Registry (`ghcr.io/absktoday/vc-keeper:latest`). You only need `docker-compose.yml` and `.env` on your Raspberry Pi:
 ```bash
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 Point your reverse proxy (Nginx, Caddy, Traefik, Cloudflare Tunnel, etc.) to `http://127.0.0.1:8080`. The container runs `uvicorn` with `--proxy-headers` enabled.
 
 ## Useful Commands
+- Update to the latest image: `docker compose pull && docker compose up -d`
 - View logs: `docker compose logs -f`
 - Restart: `docker compose restart`
 - Stop: `docker compose down`
-- Rebuild after updates: `docker compose up -d --build`
 
 ## License
 Licensed under the **O'Saasy License Agreement** — see [LICENSE](LICENSE) for full terms. You are free to use, modify, and self-host VC Keeper, but you may not offer it to third parties as a competing hosted SaaS product.
