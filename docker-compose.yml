@@ -2,10 +2,17 @@ services:
   vc-keeper:
     image: ghcr.io/absktoday/vc-keeper:latest
     container_name: vc-keeper
-    restart: unless-stopped
-    env_file:
-      - .env
-    ports:
-      - "${WEB_PORT:-8080}:8080"
+    environment:
+      - TZ=America/Los_Angeles
+      - DISCORD_TOKEN=your_discord_bot_token_here
+      - DISCORD_CLIENT_ID=your_discord_application_client_id
+      - DISCORD_CLIENT_SECRET=your_discord_oauth2_client_secret
+      - DISCORD_REDIRECT_URI=https://your-domain.com/auth/callback
+      - SESSION_SECRET=change_me_to_a_long_random_hex_string
+      - GITHUB_REPO_URL=https://github.com/absktoday/vc-keeper
+      # - WEB_PASSWORD= # optional fallback if OAuth2 vars above are omitted
     volumes:
       - ./data:/app/data
+    ports:
+      - 8080:8080
+    restart: unless-stopped
