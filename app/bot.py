@@ -323,6 +323,10 @@ class VoiceKeeperBot(discord.Client):
             self.add_log("warn", f"Disconnected from #{before.channel.name}", guild_id)
             await self._update_presence()
 
+        elif before.channel is None and after.channel is not None:
+            self._start_session_clock(guild_id)
+            await self._update_presence()
+
         elif (
             before.channel is not None
             and after.channel is not None
