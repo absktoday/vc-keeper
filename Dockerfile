@@ -1,8 +1,13 @@
 FROM python:3.12-slim
 
+ARG APP_VERSION=dev
+ARG APP_COMMIT=unknown
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DATA_DIR=/app/data
+    DATA_DIR=/app/data \
+    APP_VERSION=${APP_VERSION} \
+    APP_COMMIT=${APP_COMMIT}
 
 WORKDIR /app
 

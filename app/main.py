@@ -51,8 +51,12 @@ WEB_PASSWORD = os.getenv("WEB_PASSWORD", "").strip()
 GITHUB_REPO_URL = os.getenv(
     "GITHUB_REPO_URL", "https://github.com/absktoday/vc-keeper"
 ).strip()
+APP_VERSION = os.getenv("APP_VERSION", "dev").strip()
+APP_COMMIT = os.getenv("APP_COMMIT", "").strip()[:7]
+VERSION_LABEL = f"{APP_VERSION} ({APP_COMMIT})" if APP_COMMIT and APP_COMMIT != "unknown" else APP_VERSION
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
+logger = logging.getLogger("vckeeper")
 bot = VoiceKeeperBot()
 security = HTTPBasic(auto_error=False)
 
@@ -90,6 +94,7 @@ async def _run_bot_task() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    logger.info("Starting VC Keeper %s", VERSION_LABEL)
     bot_task: Optional[asyncio.Task] = None
     if DISCORD_TOKEN:
         bot_task = asyncio.create_task(_run_bot_task())
