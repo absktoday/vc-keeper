@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import secrets
+import sys
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
-
 from urllib.parse import urlparse
 
 from dotenv import load_dotenv
@@ -18,6 +19,16 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 load_dotenv()
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    stream=sys.stdout,
+)
+logging.getLogger("discord.voice_client").setLevel(logging.INFO)
+logging.getLogger("discord.gateway").setLevel(logging.INFO)
+logging.getLogger("discord.http").setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 from .auth import (
     OAUTH_STATE_COOKIE_NAME,

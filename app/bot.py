@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from collections import defaultdict, deque
 from datetime import datetime, timezone
@@ -11,6 +12,8 @@ from discord import app_commands
 from discord.ext import tasks
 
 from .storage import BotState, load_state, save_state
+
+logger = logging.getLogger("vckeeper.bot")
 
 # Give discord.py's built-in voice reconnect=True time to seamlessly resume
 # before forcing a full disconnect + rejoin.
@@ -199,6 +202,9 @@ class VoiceKeeperBot(discord.Client):
         self.global_logs.appendleft(entry)
         if guild_id is not None:
             self._guild_logs[guild_id].appendleft(entry)
+        prefix = f"[guild={guild_id}] " if guild_id is not None else ""
+        log_fn = getattr(logger, "warning" if level == "warn" else level, logger.info)
+        log_fn(f"{prefix}{message}")
 
     async def _update_presence(self) -> None:
         if not self.is_ready():
